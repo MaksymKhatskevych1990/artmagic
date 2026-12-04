@@ -60,19 +60,25 @@ class SeoTemplateTests(SimpleTestCase):
     def test_private_and_unconfirmed_pages_are_not_indexable(self):
         search = self.render_base("/product/search/", "sub_product")
         account = self.render_base("/user/profile/", "profile")
-        hidden = self.render_base(
+        disabled = self.render_base(
             "/product/detaile-product/1/",
+            "detaile_product",
+            product=SimpleNamespace(status=False),
+        )
+        unknown = self.render_base(
+            "/product/detaile-product/2/",
             "detaile_product",
             product=SimpleNamespace(status=None),
         )
         visible = self.render_base(
-            "/product/detaile-product/2/",
+            "/product/detaile-product/3/",
             "detaile_product",
             product=SimpleNamespace(status=True),
         )
         self.assertIn("noindex, nofollow", search)
         self.assertIn("noindex, nofollow", account)
-        self.assertIn("noindex, follow", hidden)
+        self.assertIn("noindex, follow", disabled)
+        self.assertIn("index, follow", unknown)
         self.assertIn("index, follow", visible)
 
     def test_robots_opens_contacts_and_closes_service_areas(self):
